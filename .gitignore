@@ -13,6 +13,24 @@ dist-ssr
 *.local
 .codex/
 
+# Local environment files and credentials. Keep the checked-in template below.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local databases and temporary files
+*.db
+*.sqlite
+*.sqlite3
+tmp/
+temp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
