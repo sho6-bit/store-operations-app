@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Search, Sun, Moon, ChevronDown, X, Settings, LogOut, Menu } from "lucide-react"
-import "./topBar.css"
+import "./topbar.css"
 
 function TopBar({
   title = "Dashboard",
