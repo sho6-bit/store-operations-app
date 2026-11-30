@@ -30,6 +30,7 @@ function DashboardPage({ data, selectedBusinessUnit, onCreateTransaction, busine
     : []
 
   const unitTotal = salesByUnit.reduce((total, unit) => total + (Number(unit.value) || 0), 0)
+  const maxSalesValue = Math.max(...salesOverview.map((item) => Number(item.value) || 0), 1)
 
   return (
     <section className="dashboard-page">
@@ -79,12 +80,17 @@ function DashboardPage({ data, selectedBusinessUnit, onCreateTransaction, busine
                 </div>
                 <div className="sales-chart__bars">
                   {salesOverview.map((item) => {
-                    const maxValue = Math.max(...salesOverview.map((entry) => Number(entry.value) || 0), 1)
-                    const height = Math.max(((Number(item.value) || 0) / maxValue) * 100, 2)
+                    const height = ((Number(item.value) || 0) / maxSalesValue) * 100
                     return (
                       <div className="sales-chart__item" key={item.id}>
                         <div className="sales-chart__bar-wrap">
-                          <div className="sales-chart__bar" style={{ height: `${height}%` }} title={formatCurrency(item.value)} />
+                          <div
+                            className="sales-chart__bar"
+                            style={{ height: `${height}%` }}
+                            title={`${item.tooltipLabel}: ${formatCurrency(item.value)}`}
+                            data-tooltip={`${item.tooltipLabel}: ${formatCurrency(item.value)}`}
+                            aria-label={`${item.tooltipLabel}: ${formatCurrency(item.value)}`}
+                          />
                         </div>
                         <span>{item.label}</span>
                       </div>

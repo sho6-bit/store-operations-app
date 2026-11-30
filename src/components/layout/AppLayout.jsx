@@ -466,8 +466,45 @@ function AppLayout({ onLogout }) {
       ...selectedSales.map((item) => ({ ...item, type: "Penjualan", amount: item.total, reference: item.number })),
       ...selectedPurchases.map((item) => ({ ...item, type: "Pembelian", amount: item.total, reference: item.number })),
     ].sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    const byDate = new Map()
-    selectedSales.forEach((sale) => byDate.set(sale.date, (byDate.get(sale.date) || 0) + sale.total))
+    const monthlySales = new Map()
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+    selectedSales.forEach((sale) => {
+      const match = String(sale.date || "").match(/^(\d{4})-(\d{2})-\d{2}$/)
+      if (!match) return
+
+      const month = Number(match[2]) - 1
+      if (month < 0 || month > 11) return
+
+      const id = `${match[1]}-${match[2]}`
+      monthlySales.set(id, (monthlySales.get(id) || 0) + (Number(sale.total) || 0))
+    })
+
+    const salesOverview = monthlySales.size
+      ? (() => {
+          const monthIds = Array.from(monthlySales.keys()).sort()
+          const [startYear, startMonth] = monthIds[0].split("-").map(Number)
+          const [endYear, endMonth] = monthIds[monthIds.length - 1].split("-").map(Number)
+          const overview = []
+
+          for (let year = startYear, month = startMonth - 1; year < endYear || (year === endYear && month <= endMonth - 1); ) {
+            const id = `${year}-${String(month + 1).padStart(2, "0")}`
+            overview.push({
+              id,
+              label: `${monthNames[month]}/${year}`,
+              tooltipLabel: `${fullMonthNames[month]} ${year}`,
+              value: monthlySales.get(id) || 0,
+            })
+            month += 1
+            if (month === 12) {
+              month = 0
+              year += 1
+            }
+          }
+          return overview
+        })()
+      : []
     const byUnit = new Map()
     selectedSales.forEach((sale) => byUnit.set(sale.businessUnit, (byUnit.get(sale.businessUnit) || 0) + sale.total))
     return {
@@ -479,7 +516,7 @@ function AppLayout({ onLogout }) {
           ? sum(selectedSales.filter((item) => item.paymentMethod === "DP").map((item) => Number(item.remainingAmount ?? (item.total - (item.downPayment || 0)))))
           : null,
       },
-      salesOverview: Array.from(byDate, ([label, value]) => ({ id: label, label, value })),
+      salesOverview,
       salesByUnit: Array.from(byUnit, ([label, value]) => ({ id: label, label, value })),
       cashFlow: selectedCash.map((item) => ({ ...item, label: item.description, value: item.amount })),
       lowStock: store.products.filter((item) => Number(item.stock) < 0 || (Number(item.stock) > 0 && Number(item.stock) <= Number(item.reorderLevel ?? item.minStock ?? settings.stockLowThreshold))),
